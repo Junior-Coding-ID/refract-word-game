@@ -1,4 +1,4 @@
-# REFRACT — Split one word through glass into two interwoven words
+# REFRACT: AFTERLIGHT — One word. Two hidden words.
 
 [![make.fun](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/Junior-Coding-ID/refract-word-game/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
@@ -7,53 +7,68 @@
 A word game for the make.fun bounty
 [Build a Word Game People Want to Play](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01).
 
-**The twist:** one word passes through a glass prism and splits into two beams of
-light — Sinar Sian (cyan, above) and Sinar Amber (amber, below). Send every letter
-of the source word to one of the two beams **without changing the letter order**.
-Both beams must be valid English words (at least 3 letters each, no letter left
-over). The tighter the weave, the bigger the score: a lazy single cut earns 1.0x,
-a 2–3 crossing weave earns 2.0x, a 4+ crossing weave earns 3.0x.
+**The twist:** pick letters for one word and the letters you leave behind
+automatically form a second word. One word passes through the prism and splits
+into two beams — cyan and amber. Tap a letter to move it to cyan; everything
+else stays amber. Keep the original letter order. Both beams must be real
+English words of the target length — and some words hide a second, different
+split. Find it for an **Encore**.
 
-Example: `PAINTERS` → `PIER` + `ANTS` — 5 crossings, 3.0x FULL SPECTRUM, +2.750.
+Example: `PIRATE` → `PIE` + `RAT` — and also `PAT` + `IRE`. Two ways to split
+one word.
 
 ## How to play
-- **Click a letter** (or press `1`–`8`) to send it to the other beam. `↑`/`↓` also move
-  the focused letter between beams.
-- **REFRACT** (`Enter`) when both beams read as real words. **Hint** (`H`, −5s, max 2
-  per prism) reveals one letter's beam. **Skip** (`S`, −10s) abandons the prism.
-- 6 prisms per run (6, 6, 7, 7, 8, 8 letters — the 8-letter prisms have 1 Crystal
-  Lock, a letter pinned to its beam). Timer starts at 60s (max 75s), +8s per solve.
-- Score per solve: `100 × length × multiplier + 150` (equal-length beams) `+ 50 ×
-  (streak − 1)`; at the end of the run, `+ 10 × seconds left`. Rank **S** at 10.500+
-  with 6/6 solved and 0 skips, **A** at 7.500–10.499, **B** below.
-- All 90 puzzle words are brute-force verified (2^n splits each): every one has at
-  least one valid split and **no** single-cut lazy solution. Dictionary: 11.728
-  English words, 3–7 letters. See `curation.md` in the build notes.
+- **Tap a letter** (or press `1`–`8`) to move it between cyan and amber.
+- **Check Split** (`Enter`) when both lanes match their target lengths.
+  The game tells you right away: `✓ Valid word`, `Not in word list`,
+  `One word found. Fix the other.`, or — only when it is really true —
+  `One swap away`.
+- **Hint** (`H`) suggests one move toward a valid split. It never plays for you.
+- **Undo** (`U`) / **Reset** (`R`) cost nothing. No timer, no penalty for
+  experimenting.
+- 5 prisms per session (6, 6, 7, 8, 8 letters). The last prism is a mandatory
+  Encore: two different splits or the run is not complete.
+- Score: 1 star per solved prism + 1 star per prism solved without a hint
+  (max 10). Ranks: 5–6 First Light, 7–8 Clear Spectrum, 9 Brilliant Spectrum,
+  10 Perfect Spectrum.
+- **Starter Spectrum** (onboarding, opens straight on the PIRATE puzzle),
+  **Daily Spectrum** (5 puzzles picked deterministically from the date),
+  **Free Play** (shuffled sessions). Results share as plain text, no answers,
+  no spoilers. Fully offline, no account.
+
+## Curation
+41 puzzles, every one brute-force verified in-session (all 2^n assignments):
+each has at least one valid split; Encore puzzles have at least two different
+valid splits. Dictionary: ~3,000 familiar English words, 3–8 letters — no
+obscure Scrabble-only words, no proper names. Run the checks yourself:
+
+```sh
+node tools/verify.mjs        # puzzle verification (41/41 pass)
+node tests/test-engine.mjs   # engine tests (78 checks)
+```
 
 ## Run it
 No install, no network. Serve `game/` with any static server and open
-`game/index.html` in desktop Chrome:
+`game/index.html`:
 
 ```sh
 node serve.ts   # http://localhost:8080
 ```
 
-Keyboard and mouse. Sound is synthesized in the browser (WebAudio, no audio files).
+Mouse, touch, and keyboard. `?shot=start|play|end&seed=1` stages the three
+screenshot scenes; `?mode=daily` opens the Daily Spectrum.
 
 ## Layout
-- `game/index.html` — page shell, HUD, prism stage, SVG light beams
-- `game/styles.css` — all visuals (dark glass, cyan/amber light)
-- `game/data/puzzles.js` — 90 verified puzzle words (30/30/30)
-- `game/data/dictionary.js` — 11.728-word dictionary (packed string)
-- `game/js/engine.js` — split validation, crossings, multiplier, scoring
-- `game/js/state.js` — state machine + run state + timer
-- `game/js/renderer.js` — DOM + SVG rendering
-- `game/js/audio.js` — procedural WebAudio sounds
-- `game/js/shots.js` — deterministic screenshot scenes (`?shot=`)
-- `game/js/main.js` — bootstrap + input
-- `main.ts` — entry program: copies `game/` + `screenshots/` to `/output`, writes
-  `dossier.json` via `vendor/makefun-game.ts`
-- `screenshots/` — 4 real renders of the game (the first is the cover)
+- `game/index.html` — page shell, prism stage, lanes, controls, results
+- `game/styles.css` — all visuals (dark spectrum, cyan/amber light)
+- `game/data/words.js` — game dictionary (~3,000 familiar words)
+- `game/data/puzzles.js` — 41 verified puzzles (5 Starter + 36 pool)
+- `game/src/engine.js` — pure logic: splits, validation, one-swap, hints, daily
+- `game/src/ui.js` — DOM rendering, input, modes, Encore flow, share
+- `game/src/main.js` — bootstrap
+- `main.ts` — entry program: copies `game/` + `screenshots/` to `/output`,
+  writes `dossier.json` via `vendor/makefun-game.ts`
+- `screenshots/` — 4 real renders of the running game (the first is the cover)
 
 ## License
 MIT — see `LICENSE`.
