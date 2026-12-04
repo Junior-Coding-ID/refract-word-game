@@ -1,16 +1,64 @@
-// 90 verified puzzle words (30/30/30), from the curation audit (curation.md).
-// Each entry: [WORD, lockIndex, lockBeam, canonicalMask].
-//   lockIndex/lockBeam: Crystal Lock (tier 3 only) — a letter pinned to its beam;
-//     -1 means no lock. lockBeam: 0 = Sinar Sian (upper), 1 = Sinar Amber (lower).
-//   canonicalMask: one 0/1 per letter for the canonical split (0 = upper, 1 = lower);
-//     the hint system reveals letters from this split. Every word here was
-//     brute-force verified (2^n splits): it has at least one valid split and NO
-//     single-cut lazy solution. PAINTERS (tier 3, first) is the cover example:
-//     PIER + ANTS, 5 crossings, 3.0x.
-// Order matters: a run plays tier1[0..1], tier2[0..1], tier3[0..1] (prisms 1-6);
-// PAINTERS is prism 5 by design.
-export const PUZZLES = {
-  tier1: [["FLOORS",-1,-1,"010101"],["CHAINS",-1,-1,"010101"],["CLAIRE",-1,-1,"010101"],["CYPRUS",-1,-1,"010101"],["MAINLY",-1,-1,"010101"],["AMANDA",-1,-1,"100011"],["ADVISE",-1,-1,"101001"],["ASSETS",-1,-1,"101001"],["GROUND",-1,-1,"101001"],["SCHOOL",-1,-1,"100101"],["THEORY",-1,-1,"100101"],["BEAUTY",-1,-1,"100101"],["DREAMS",-1,-1,"101001"],["GIANTS",-1,-1,"101001"],["LEAVES",-1,-1,"101001"],["PLEASE",-1,-1,"101001"],["PUSHED",-1,-1,"100101"],["SPOUSE",-1,-1,"100101"],["STEADY",-1,-1,"100101"],["THIRTY",-1,-1,"100101"],["VARIED",-1,-1,"100101"],["TALENT",-1,-1,"011001"],["DESERT",-1,-1,"001101"],["INFANT",-1,-1,"001101"],["LISTED",-1,-1,"100011"],["LISTEN",-1,-1,"001011"],["MARINA",-1,-1,"001011"],["PETITE",-1,-1,"001101"],["REMIND",-1,-1,"110001"],["ROLAND",-1,-1,"011001"]],
-  tier2: [["BENNETT",-1,-1,"0010101"],["GROUNDS",-1,-1,"0101101"],["TRAINED",-1,-1,"0110101"],["CARRIED",-1,-1,"0010101"],["JOURNAL",-1,-1,"0101011"],["STEVENS",-1,-1,"0101001"],["PARENTS",-1,-1,"1001101"],["COLORED",-1,-1,"0110001"],["CLOSURE",-1,-1,"1000111"],["DOMAINS",-1,-1,"1100001"],["FINANCE",-1,-1,"1001011"],["LEARNED",-1,-1,"0001011"],["PIONEER",-1,-1,"1000111"],["PIRATES",-1,-1,"0011101"],["THERAPY",-1,-1,"0110001"],["TREATED",-1,-1,"1010001"],["ANTENNA",-1,-1,"1100101"],["HORMONE",-1,-1,"1101001"],["IGNORED",-1,-1,"1010001"],["INDICES",-1,-1,"0011011"],["LABELED",-1,-1,"1001001"],["LESSONS",-1,-1,"1101001"],["MIRACLE",-1,-1,"0011101"],["ADAPTER",-1,-1,"1001001"],["AWARDED",-1,-1,"1000101"],["BREASTS",-1,-1,"1101001"],["FEATURE",-1,-1,"1011001"],["HEAVILY",-1,-1,"1010001"],["JANUARY",-1,-1,"1001011"],["JOURNEY",-1,-1,"1011001"]],
-  tier3: [["PAINTERS",2,0,"01011001"],["DETAILED",2,1,"00101011"],["COLLEGES",2,1,"00101101"],["RETAILER",2,1,"00101011"],["SCOTLAND",2,1,"01101001"],["FRIENDLY",2,0,"01010011"],["ADAPTERS",2,1,"01101101"],["REMAINED",2,0,"11010001"],["PRESENTS",2,0,"10001101"],["BALANCED",2,0,"11001001"],["FINANCES",2,0,"10010111"],["LECTURES",2,0,"11010001"],["RELEASED",2,0,"10011001"],["BELIEVES",2,1,"00110111"],["CLASSICS",2,1,"11101001"],["COSMETIC",2,0,"11010011"],["MAGNETIC",2,1,"11100011"],["MONETARY",2,1,"11110001"],["SOUTHERN",2,1,"10100001"],["WRITINGS",2,0,"01001111"],["PROMISES",2,0,"10001101"],["ANIMATED",2,1,"10110011"],["FLORENCE",2,1,"10110011"],["MANAGERS",2,0,"10010001"],["SEPARATE",2,1,"10111001"],["ACCIDENT",2,0,"01000111"],["DRAWINGS",2,0,"00011101"],["PLASTICS",2,0,"10000111"],["UNTITLED",2,0,"11000001"],["WARNINGS",2,1,"00101111"]],
-};
+// REFRACT: AFTERLIGHT — puzzle dataset (fresh, curated in-session).
+// Every puzzle: one source word, a cyan target length and an amber target length.
+// A split is valid when both lanes are words in the game dictionary and match the
+// targets. Every puzzle below was brute-force verified in-session (tools/verify.mjs):
+// each has >= 1 valid split; Encore puzzles have >= 2 distinct valid splits.
+//
+// STARTER SPECTRUM — the fixed onboarding run, round 1 first screen:
+//   R1 PIRATE (P,I pre-selected): PIE + RAT, Encore PAT + IRE
+//   R2 CARTON: CAR + TON, Encore ART + CON
+//   R3 PAINTER: ANT + PIER
+//   R4 PAINTERS: PIER + ANTS
+//   R5 SNOWBALL (mandatory Encore): SNOW + BALL, Encore SNOB + WALL
+export const STARTER = [
+  { source: "PIRATE", cyan: 3, amber: 3, preselect: [0, 1], encore: true,
+    hint: "P and I are selected for you. Tap one more letter to make two 3-letter words." },
+  { source: "CARTON", cyan: 3, amber: 3, encore: true },
+  { source: "PAINTER", cyan: 3, amber: 4, encore: false },
+  { source: "PAINTERS", cyan: 4, amber: 4, encore: false },
+  { source: "SNOWBALL", cyan: 4, amber: 4, encore: true, encoreRequired: true },
+];
+
+// DAILY / FREE-PLAY POOL — 25 puzzles. Daily Spectrum picks 5 deterministically
+// from the date; Free Play shuffles the pool. All familiar words, 1-3 valid splits.
+export const POOL = [
+  // 6 letters, 3 + 3
+  { source: "SUNDAY", cyan: 3, amber: 3 },
+  { source: "SATURN", cyan: 3, amber: 3 },
+  { source: "CAMERA", cyan: 3, amber: 3 },
+  { source: "HIDDEN", cyan: 3, amber: 3 },
+  { source: "LEGEND", cyan: 3, amber: 3 },
+  { source: "POTION", cyan: 3, amber: 3 },
+  { source: "COPPER", cyan: 3, amber: 3 },
+  { source: "PEANUT", cyan: 3, amber: 3 },
+  { source: "TEAPOT", cyan: 3, amber: 3 },
+  { source: "SUPPER", cyan: 3, amber: 3 },
+  { source: "WONTON", cyan: 3, amber: 3 },
+  { source: "DONKEY", cyan: 3, amber: 3 },
+  // 7 letters, 3 + 4
+  { source: "DUNGEON", cyan: 3, amber: 4 },
+  { source: "VAMPIRE", cyan: 3, amber: 4 },
+  { source: "SEASIDE", cyan: 3, amber: 4 },
+  { source: "RAINBOW", cyan: 3, amber: 4 },
+  { source: "FIREFLY", cyan: 3, amber: 4 },
+  { source: "LADYBUG", cyan: 3, amber: 4 },
+  { source: "BEEHIVE", cyan: 3, amber: 4 },
+  { source: "PANCAKE", cyan: 3, amber: 4 },
+  { source: "POPCORN", cyan: 3, amber: 4 },
+  { source: "EGGROLL", cyan: 3, amber: 4 },
+  { source: "CATFISH", cyan: 3, amber: 4 },
+  { source: "COCONUT", cyan: 3, amber: 4 },
+  { source: "DESKTOP", cyan: 3, amber: 4 },
+  { source: "OVERLAP", cyan: 3, amber: 4 },
+  { source: "SCARLET", cyan: 3, amber: 4 },
+  { source: "BLANKET", cyan: 3, amber: 4 },
+  // 8 letters, 4 + 4
+  { source: "NOTEBOOK", cyan: 4, amber: 4 },
+  { source: "DUMPLING", cyan: 4, amber: 4 },
+  { source: "FIREWORK", cyan: 4, amber: 4 },
+  { source: "BOOKCASE", cyan: 4, amber: 4 },
+  { source: "RAINCOAT", cyan: 4, amber: 4 },
+  { source: "PAINTING", cyan: 4, amber: 4 },
+  { source: "BACKFIRE", cyan: 4, amber: 4 },
+  { source: "STARFISH", cyan: 4, amber: 4 },
+];
